@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Senhas Pro</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+
+background:#ffd9ec;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+
+}
+
+.container{
+
+background:white;
+width:430px;
+max-width:95%;
+padding:30px;
+border-radius:18px;
+box-shadow:0 15px 35px rgba(0,0,0,.15);
+
+}
+
+h1{
+
+text-align:center;
+color:#006b5d;
+margin-bottom:20px;
+
+}
+
+.password-box{
+
+display:flex;
+margin-bottom:20px;
+
+}
+
+.password-box input{
+
+flex:1;
+padding:15px;
+font-size:18px;
+border:2px solid #006b5d;
+border-radius:10px 0 0 10px;
+outline:none;
+color:#006b5d;
+font-weight:bold;
+
+}
+
+.password-box button{
+
+width:70px;
+border:none;
+background:#006b5d;
+color:white;
+font-size:22px;
+cursor:pointer;
+border-radius:0 10px 10px 0;
+transition:.3s;
+
+}
+
+.password-box button:hover{
+
+background:#008f7a;
+
+}
+
+.option{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:15px 0;
+color:#006b5d;
+font-weight:600;
+
+}
+
+input[type=range]{
+
+width:100%;
+
+}
+
+.generate{
+
+width:100%;
+padding:15px;
+border:none;
+background:#006b5d;
+color:white;
+font-size:18px;
+border-radius:12px;
+cursor:pointer;
+margin-top:20px;
+transition:.3s;
+
+}
+
+.generate:hover{
+
+background:#008f7a;
+
+}
+
+.strength{
+
+margin-top:20px;
+
+}
+
+.bar{
+
+height:12px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+
+}
+
+.bar div{
+
+height:100%;
+width:0%;
+transition:.4s;
+
+}
+
+#textStrength{
+
+margin-top:8px;
+font-weight:bold;
+color:#006b5d;
+text-align:center;
+
+}
+
+footer{
+
+text-align:center;
+margin-top:20px;
+color:#006b5d;
+font-size:14px;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🔐 Gerador de Senhas</h1>
+
+<div class="password-box">
+
+<input type="text" id="password" readonly>
+
+<button onclick="copyPassword()">📋</button>
+
+</div>
+
+<div class="option">
+
+<label>Tamanho: <span id="sizeValue">12</span></label>
+
+</div>
+
+<input type="range" min="4" max="50" value="12" id="size">
+
+<div class="option">
+<label>Maiúsculas</label>
+<input type="checkbox" id="upper" checked>
+</div>
+
+<div class="option">
+<label>Minúsculas</label>
+<input type="checkbox" id="lower" checked>
+</div>
+
+<div class="option">
+<label>Números</label>
+<input type="checkbox" id="number" checked>
+</div>
+
+<div class="option">
+<label>Caracteres especiais</label>
+<input type="checkbox" id="symbol" checked>
+</div>
+
+<button class="generate" onclick="generatePassword()">
+Gerar Senha
+</button>
+
+<div class="strength">
+
+<div class="bar">
+<div id="strengthBar"></div>
+</div>
+
+<div id="textStrength">Força da senha</div>
+
+</div>
+
+<footer>
+
+Gerador de Senhas Profissional
+
+</footer>
+
+</div>
+
+<script>
+
+const password=document.getElementById("password");
+
+const size=document.getElementById("size");
+
+const sizeValue=document.getElementById("sizeValue");
+
+size.oninput=()=>{
+
+sizeValue.innerText=size.value;
+
+}
+
+function generatePassword(){
+
+const upper="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+const lower="abcdefghijklmnopqrstuvwxyz";
+
+const number="0123456789";
+
+const symbol="!@#$%&*()_-+=[]{}?/<>";
+
+let chars="";
+
+if(document.getElementById("upper").checked)
+chars+=upper;
+
+if(document.getElementById("lower").checked)
+chars+=lower;
+
+if(document.getElementById("number").checked)
+chars+=number;
+
+if(document.getElementById("symbol").checked)
+chars+=symbol;
+
+if(chars===""){
+
+alert("Selecione pelo menos uma opção!");
+
+return;
+
+}
+
+let pass="";
+
+for(let i=0;i<size.value;i++){
+
+pass+=chars.charAt(Math.floor(Math.random()*chars.length));
+
+}
+
+password.value=pass;
+
+strength(pass);
+
+}
+
+function copyPassword(){
+
+if(password.value==="") return;
+
+navigator.clipboard.writeText(password.value);
+
+alert("Senha copiada!");
+
+}
+
+function strength(pass){
+
+let score=0;
+
+if(pass.length>=8)score++;
+
+if(pass.length>=12)score++;
+
+if(/[A-Z]/.test(pass))score++;
+
+if(/[0-9]/.test(pass))score++;
+
+if(/[!@#$%&*()_\-+=\[\]{}?/<>]/.test(pass))score++;
+
+const bar=document.getElementById("strengthBar");
+
+const text=document.getElementById("textStrength");
+
+if(score<=2){
+
+bar.style.width="30%";
+
+bar.style.background="#ff3b30";
+
+text.innerHTML="Senha Fraca";
+
+}
+
+else if(score<=4){
+
+bar.style.width="65%";
+
+bar.style.background="#ff9500";
+
+text.innerHTML="Senha Média";
+
+}
+
+else{
+
+bar.style.width="100%";
+
+bar.style.background="#34c759";
+
+text.innerHTML="Senha Forte";
+
+}
+
+}
+
+generatePassword();
+
+</script>
+
+</body>
+</html>
